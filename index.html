@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="manifest" href="./manifest.json">
+
+<!-- Cấu hình để mở toàn màn hình như app thật trên iPhone (iOS) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PMA By HQV Pro">
+<link rel="apple-touch-icon" href="./icon.jpg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMA BY HQV Pro - Thiết Kế & Bóc Tách Vật Liệu Cửa Nhôm Kính PMA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        industrial: {
+                            50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0',
+                            700: '#334155', 800: '#1e293b', 900: '#0f172a',
+                        },
+                        pma: {
+                            50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6',
+                            600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .door-cell { cursor: pointer; transition: filter 0.15s ease, stroke 0.15s ease; }
+        .door-cell:hover { filter: brightness(0.96); }
+        .door-cell-selected { stroke: #2563eb !important; stroke-width: 3px !important; }
+        @media print {
+            body { background: white !important; color: black !important; font-size: 11px !important; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .print-container { display: block !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; }
+            .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; margin-bottom: 12px !important; }
+            #svg-wrapper { height: 340px !important; border: 1px solid #cbd5e1 !important; }
+            table { width: 100% !important; border-collapse: collapse !important; }
+            th, td { border: 1px solid #94a3b8 !important; padding: 4px 6px !important; }
+            .tab-content { display: block !important; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-industrial-900 text-white shadow-md sticky top-0 z-30 no-print">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-pma-600 flex items-center justify-center shadow-inner">
+                    <i class="fa-solid fa-drafting-compass text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-tight flex items-center gap-2">
+                        PMA BY HQV Pro <span class="text-[10px] font-semibold uppercase tracking-wider bg-pma-500/30 text-blue-200 border border-blue-400/30 px-1.5 py-0.5 rounded">V1.0 CAD</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Thiết kế cửa đi, cửa sổ, chia ô cánh & bóc tách nhôm kính PMA</p>
+                </div>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-2">
+                <button onclick="openSettingsModal()" class="px-3 py-2 text-xs font-medium bg-industrial-800 hover:bg-industrial-700 border border-slate-600 rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-blue-400"></i>
+                    <span>Cài đặt Catalog PMA</span>
+                </button>
+                <button onclick="exportCSV()" class="px-3 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Xuất CSV</span>
+                </button>
+                <button onclick="window.print()" class="px-3.5 py-2 text-xs font-semibold bg-pma-600 hover:bg-pma-700 text-white rounded-lg shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i>
+                    <span>In phiếu SX</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print Header -->
+    <div class="print-only px-4 pt-2 pb-4 border-b-2 border-slate-800 mb-4">
+        <div class="flex justify-between items-start">
+            <div>
+                <h1 class="text-xl font-bold uppercase text-slate-900">PHIẾU SẢN XUẤT & BÓC TÁCH VẬT LIỆU CỬA NHÔM PMA</h1>
+                <p class="text-xs text-slate-600 mt-1" id="print-subtitle">Hệ cửa: ... | Kích thước: ...</p>
+            </div>
+            <div class="text-right text-xs text-slate-600">
+                <p>Ngày xuất phiếu: <span id="print-date" class="font-semibold"></span></p>
+                <p>Phần mềm: PMA BY HQV Pro V1.0</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 lg:p-5 print-container">
+
+        <!-- System Selector Bar -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 mb-4 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0" id="system-tabs"></div>
+                <div class="flex items-center gap-3 text-xs bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 shrink-0" id="system-specs-badge"></div>
+            </div>
+        </div>
+
+        <!-- 2-Column Workspace -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+            <!-- LEFT COLUMN: Interactive CAD Drawing Builder -->
+            <div class="xl:col-span-5 flex flex-col gap-4">
+
+                <!-- Dimensions & Presets -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 no-print">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Rộng W (mm)</label>
+                            <input type="number" id="input-width" value="1600" min="300" max="6000" step="10"
+                                onchange="updateDimensions()"
+                                class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-pma-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Cao H (mm)</label>
+                            <input type="number" id="input-height" value="2200" min="300" max="4000" step="10"
+                                onchange="updateDimensions()"
+                                class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-pma-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Số bộ</label>
+                            <input type="number" id="input-qty" value="1" min="1" max="100"
+                                onchange="recalculate()"
+                                class="w-full px-3 py-2 text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-pma-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">Loại kính</label>
+                            <select id="input-glass" onchange="recalculate()"
+                                class="w-full px-2 py-2 text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-pma-500 outline-none">
+                                <option value="6.38" data-weight="16.0">An toàn 6.38mm</option>
+                                <option value="8.38" data-weight="20.0">An toàn 8.38mm</option>
+                                <option value="8" data-weight="20.0" selected>Cường lực 8mm</option>
+                                <option value="10" data-weight="25.0">Cường lực 10mm</option>
+                                <option value="19" data-weight="25.0">Kính hộp 5-9-5</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quick Presets: Doors & Windows -->
+                    <div class="pt-2 border-t border-slate-100 space-y-2">
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-500 uppercase mr-1.5"><i class="fa-solid fa-door-open mr-0.5"></i> Cửa đi:</span>
+                            <div class="inline-flex flex-wrap gap-1 mt-1">
+                                <button onclick="applyPreset('d_1leaf')" class="px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-pma-50 hover:text-pma-700 border border-slate-200 rounded transition">1 Cánh</button>
+                                <button onclick="applyPreset('d_2leaf')" class="px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-pma-50 hover:text-pma-700 border border-slate-200 rounded transition">2 Cánh</button>
+                                <button onclick="applyPreset('d_2leaf_fix_top')" class="px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-pma-50 hover:text-pma-700 border border-slate-200 rounded transition">2C + Fix trên</button>
+                                <button onclick="applyPreset('d_4leaf')" class="px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-pma-50 hover:text-pma-700 border border-slate-200 rounded transition">4 Cánh</button>
+                                <button onclick="applyPreset('d_fix_sides')" class="px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-pma-50 hover:text-pma-700 border border-slate-200 rounded transition">2C + Fix 2 bên</button>
+                                <button onclick="applyPreset('d_slide2')" class="px-2 py-1 text-[11px] font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded transition">Lùa 2C</button>
+                                <button onclick="applyPreset('d_slide4')" class="px-2 py-1 text-[11px] font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded transition">Lùa 4C</button>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-slate-500 uppercase mr-1.5"><i class="fa-solid fa-table-columns mr-0.5"></i> Cửa sổ:</span>
+                            <div class="inline-flex flex-wrap gap-1 mt-1">
+                                <button onclick="applyPreset('w_1leaf')" class="px-2 py-1 text-[11px] font-medium bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded transition">Quay 1C</button>
+                                <button onclick="applyPreset('w_2leaf')" class="px-2 py-1 text-[11px] font-medium bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded transition">Quay 2C</button>
+                                <button onclick="applyPreset('w_4leaf')" class="px-2 py-1 text-[11px] font-medium bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 rounded transition">Quay 4C</button>
+                                <button onclick="applyPreset('w_awning1')" class="px-2 py-1 text-[11px] font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded transition">Hất 1C</button>
+                                <button onclick="applyPreset('w_awning2')" class="px-2 py-1 text-[11px] font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded transition">Hất 2C</button>
+                                <button onclick="applyPreset('w_slide2')" class="px-2 py-1 text-[11px] font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded transition">Lùa 2C</button>
+                                <button onclick="applyPreset('w_fix_top')" class="px-2 py-1 text-[11px] font-medium bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded transition">2C + Fix trên</button>
+                                <button onclick="applyPreset('w_fix_bot')" class="px-2 py-1 text-[11px] font-medium bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded transition">2C + Fix dưới</button>
+                                <button onclick="applyPreset('w_fix_center')" class="px-2 py-1 text-[11px] font-medium bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded transition">Fix giữa + 2C</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive CAD SVG Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-card">
+                    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between no-print">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-pen-ruler text-pma-600"></i>
+                            <h2 class="text-sm font-bold text-slate-800">Bản vẽ CAD (Nhấp ô để chỉnh & chia đố)</h2>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="undo()" id="btn-undo" title="Hoàn tác" class="px-2 py-1 text-xs font-medium bg-white hover:bg-slate-100 border border-slate-300 rounded disabled:opacity-40 transition">
+                                <i class="fa-solid fa-rotate-left"></i> Hoàn tác
+                            </button>
+                            <button onclick="resetDesign()" title="Đặt lại" class="px-2 py-1 text-xs font-medium bg-white hover:bg-red-50 hover:text-red-600 border border-slate-300 rounded transition">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="svg-wrapper" class="relative w-full h-[390px] sm:h-[430px] bg-slate-50 flex items-center justify-center p-2 select-none">
+                        <svg id="door-svg" class="w-full h-full" viewBox="0 0 640 520" preserveAspectRatio="xMidYMid meet"></svg>
+                    </div>
+
+                    <!-- Selected Cell Toolbar -->
+                    <div id="cell-toolbar" class="p-3 bg-blue-50/70 border-t border-blue-100 no-print space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-pma-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-crosshairs"></i>
+                                <span id="selected-cell-label">Đang chọn: Ô #1</span>
+                            </span>
+                            <div class="flex items-center gap-2 text-xs">
+                                <label class="flex items-center gap-1 text-slate-600">
+                                    Rộng: <input type="number" id="cell-w-input" onchange="updateSelectedCellSize('w')" class="w-16 px-1.5 py-0.5 border border-slate-300 rounded bg-white font-semibold text-slate-800"> mm
+                                </label>
+                                <label class="flex items-center gap-1 text-slate-600">
+                                    Cao: <input type="number" id="cell-h-input" onchange="updateSelectedCellSize('h')" class="w-16 px-1.5 py-0.5 border border-slate-300 rounded bg-white font-semibold text-slate-800"> mm
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Structural Frame Actions -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button onclick="splitSelectedCell('vertical')" class="px-2.5 py-1.5 text-xs font-semibold bg-white hover:bg-pma-600 hover:text-white text-pma-700 border border-pma-300 rounded-lg shadow-sm transition flex items-center gap-1">
+                                <i class="fa-solid fa-grip-lines-vertical"></i> Chia khung dọc
+                            </button>
+                            <button onclick="splitSelectedCell('horizontal')" class="px-2.5 py-1.5 text-xs font-semibold bg-white hover:bg-pma-600 hover:text-white text-pma-700 border border-pma-300 rounded-lg shadow-sm transition flex items-center gap-1">
+                                <i class="fa-solid fa-grip-lines"></i> Chia khung ngang
+                            </button>
+                            <button onclick="mergeParent()" id="btn-merge" class="px-2.5 py-1.5 text-xs font-semibold bg-white hover:bg-amber-500 hover:text-white text-amber-700 border border-amber-300 rounded-lg shadow-sm transition flex items-center gap-1 disabled:opacity-40">
+                                <i class="fa-solid fa-compress"></i> Gộp ô cha
+                            </button>
+                            <select id="cell-type-select" onchange="changeSelectedCellType()" class="px-2 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg text-slate-800 focus:ring-2 focus:ring-pma-500">
+                                <option value="fix">Loại: Ô Fix cố định (F)</option>
+                                <option value="open-left">Loại: Mở quay trái (MQ-T)</option>
+                                <option value="open-right">Loại: Mở quay phải (MQ-P)</option>
+                                <option value="awning">Loại: Cửa sổ mở hất (MH)</option>
+                                <option value="slide-left">Loại: Cánh lùa trái (L-T)</option>
+                                <option value="slide-right">Loại: Cánh lùa phải (L-P)</option>
+                            </select>
+                        </div>
+
+                        <!-- NEW: Sub-division inside Sash (Chia ô trong cánh cửa) -->
+                        <div id="sash-subdiv-panel" class="p-2.5 bg-white rounded-lg border border-blue-200 hidden">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-table-cells text-pma-600"></i> Chia ô trong cánh (Đố chia cánh / Nan)
+                                </span>
+                                <div class="flex items-center gap-3 text-[11px]">
+                                    <label class="flex items-center gap-1 font-medium text-slate-700">
+                                        Đố ngang:
+                                        <input type="number" id="sash-h-bars" min="0" max="5" value="0" onchange="updateSashSubdiv()" class="w-12 px-1.5 py-0.5 border border-slate-300 rounded text-center font-bold">
+                                    </label>
+                                    <label class="flex items-center gap-1 font-medium text-slate-700">
+                                        Đố dọc:
+                                        <input type="number" id="sash-v-bars" min="0" max="5" value="0" onchange="updateSashSubdiv()" class="w-12 px-1.5 py-0.5 border border-slate-300 rounded text-center font-bold">
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="sash-subcells-controls" class="space-y-1.5 text-[11px]"></div>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="px-4 py-2 bg-white border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-100 border border-sky-400 inline-block"></span> Fix (F)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-50 border border-blue-600 inline-block"></span> Mở quay (MQ)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-50 border border-indigo-500 inline-block"></span> Mở hất (MH)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-50 border border-emerald-500 inline-block"></span> Lùa (L)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-100 border border-amber-500 inline-block"></span> Pano nhôm</span>
+                    </div>
+                </div>
+
+                <!-- Summary KPI Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm print-card">
+                        <div class="text-[11px] font-medium text-slate-500">Tổng diện tích cửa</div>
+                        <div class="text-lg font-extrabold text-slate-800 mt-0.5"><span id="kpi-area">0.00</span> <span class="text-xs font-normal text-slate-500">m²</span></div>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm print-card">
+                        <div class="text-[11px] font-medium text-slate-500">Khối lượng nhôm</div>
+                        <div class="text-lg font-extrabold text-pma-700 mt-0.5"><span id="kpi-alu-weight">0.00</span> <span class="text-xs font-normal text-slate-500">kg</span></div>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm print-card">
+                        <div class="text-[11px] font-medium text-slate-500">Tổng diện tích kính</div>
+                        <div class="text-lg font-extrabold text-emerald-700 mt-0.5"><span id="kpi-glass-area">0.00</span> <span class="text-xs font-normal text-slate-500">m²</span></div>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm print-card">
+                        <div class="text-[11px] font-medium text-slate-500">Số cây 6m / Đề-c</div>
+                        <div class="text-lg font-extrabold text-amber-600 mt-0.5"><span id="kpi-bars">0</span> <span class="text-xs font-normal text-slate-500">cây</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Detailed Material Calculations -->
+            <div class="xl:col-span-7 flex flex-col gap-4">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-card">
+                    <div class="flex border-b border-slate-200 bg-slate-50 overflow-x-auto no-print">
+                        <button onclick="switchResultTab('cutlist')" id="tab-cutlist" class="px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-pma-600 text-pma-700 bg-white whitespace-nowrap flex items-center gap-1.5">
+                            <i class="fa-solid fa-scissors"></i> 1. Bảng cắt nhôm
+                        </button>
+                        <button onclick="switchResultTab('opt6m')" id="tab-opt6m" class="px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+                            <i class="fa-solid fa-bars-staggered"></i> 2. Tối ưu cây 6m
+                        </button>
+                        <button onclick="switchResultTab('glass')" id="tab-glass" class="px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+                            <i class="fa-solid fa-square-full"></i> 3. Kính & Pano
+                        </button>
+                        <button onclick="switchResultTab('accessories')" id="tab-accessories" class="px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5">
+                            <i class="fa-solid fa-screwdriver-wrench"></i> 4. Phụ kiện
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: Aluminum Cut List -->
+                    <div id="content-cutlist" class="p-4 tab-content">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Chi tiết cắt thanh nhôm theo nhóm</h3>
+                            <span class="text-[11px] bg-blue-50 text-pma-700 px-2 py-1 rounded font-medium border border-blue-100">Đơn vị: mm | Góc cắt 45° / 90°</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                        <th class="py-2 px-2 font-semibold">Nhóm / Mã</th>
+                                        <th class="py-2 px-2 font-semibold">Tên chi tiết thanh nhôm</th>
+                                        <th class="py-2 px-2 font-semibold text-center">SL</th>
+                                        <th class="py-2 px-2 font-semibold text-right">Dài cắt</th>
+                                        <th class="py-2 px-2 font-semibold text-center">Góc</th>
+                                        <th class="py-2 px-2 font-semibold text-right">Tổng (m)</th>
+                                        <th class="py-2 px-2 font-semibold text-right">kg/m</th>
+                                        <th class="py-2 px-2 font-semibold text-right">KL (kg)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cutlist-tbody" class="divide-y divide-slate-100"></tbody>
+                                <tfoot>
+                                    <tr class="bg-slate-800 text-white font-bold">
+                                        <td colspan="5" class="py-2.5 px-3 text-right uppercase text-[11px]">Tổng cộng nhôm toàn bộ:</td>
+                                        <td class="py-2.5 px-2 text-right" id="total-alu-length">0.00 m</td>
+                                        <td class="py-2.5 px-2"></td>
+                                        <td class="py-2.5 px-2 text-right text-amber-300" id="total-alu-weight">0.00 kg</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: 6m Bar Optimization -->
+                    <div id="content-opt6m" class="p-4 tab-content hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Tối ưu cắt cây nhôm nguyên 6000mm</h3>
+                            <span id="opt-summary-badge" class="text-[11px] bg-amber-50 text-amber-700 px-2 py-1 rounded font-medium border border-amber-200">Tỷ lệ đề-c: 0%</span>
+                        </div>
+                        <div id="opt6m-container" class="space-y-3"></div>
+                    </div>
+
+                    <!-- TAB 3: Glass & Pano List -->
+                    <!-- TAB 3: Glass List Only -->
+                    <div id="content-glass" class="p-4 tab-content hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Bảng thống kê số đo Kính</h3>
+                            <span id="glass-type-badge" class="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-1 rounded font-medium border border-emerald-200">Kính cường lực 8mm</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                        <th class="py-2 px-2 font-semibold">Vị trí / Ô</th>
+                                        <th class="py-2 px-2 font-semibold">Phân loại</th>
+                                        <th class="py-2 px-2 font-semibold text-right">Rộng (mm)</th>
+                                        <th class="py-2 px-2 font-semibold text-right">Cao (mm)</th>
+                                        <th class="py-2 px-2 font-semibold text-center">SL</th>
+                                        <th class="py-2 px-2 font-semibold text-right">Diện tích (m²)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="glass-tbody" class="divide-y divide-slate-100"></tbody>
+                                <tfoot>
+                                    <tr class="bg-emerald-800 text-white font-bold">
+                                        <td colspan="4" class="py-2.5 px-3 text-right uppercase text-[11px]">Tổng cộng Kính:</td>
+                                        <td class="py-2.5 px-2 text-center" id="total-glass-qty">0</td>
+                                        <td class="py-2.5 px-2 text-right" id="total-glass-area">0.00 m²</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: Accessories -->
+                    <div id="content-accessories" class="p-4 tab-content hidden">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide mb-3">Phụ kiện & Vật tư phụ dự kiến</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="accessories-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-industrial-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold">Cài đặt Catalog Nhôm PMA (Lưu tự động localStorage)</h3>
+                    <p class="text-xs text-slate-400">Chỉnh mã nhôm, bản rộng, độ trừ kính, tỷ trọng, chiều dài cây nguyên & mạch cưa</p>
+                </div>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs" id="settings-body"></div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                <button onclick="resetCatalogDefaults()" class="px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Khôi phục mặc định
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="closeSettingsModal()" class="px-4 py-2 text-xs font-medium bg-white border border-slate-300 rounded-lg hover:bg-slate-100">Đóng</button>
+                    <button onclick="saveSettingsModal()" class="px-4 py-2 text-xs font-bold bg-pma-600 text-white rounded-lg hover:bg-pma-700 shadow">Lưu & Tính lại</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. DEFAULT PMA CATALOG (Stored in localStorage)
+        // ============================================================
+        const STORAGE_KEY = 'pma_alucad_catalog_v4';
+        const DEFAULT_SYSTEMS = {
+            pma55_swing: {
+                id: 'pma55_swing',
+                name: 'PMA 55 Mở quay (Cửa đi & Cửa sổ)',
+                shortName: 'PMA 55 Mở quay',
+                thickness: '1.4mm',
+                stockLen: 6000,
+                kerf: 4,
+                deductions: {
+                    frameWidth: 50,
+                    sashProfileWidth: 78,
+                    mullionWidth: 45,
+                    muntinWidth: 40,       // Bản rộng đố chia ô trong cánh
+                    panoCoverWidth: 100,   // Bản rộng hữu dụng 1 lá pano nhôm (mm)
+                    sashGap: 5,
+                    sashGlassDeduct: 138,
+                    fixGlassDeduct: 18,
+                    beadOffset: 22
+                },
+                profiles: {
+                    frame:   { code: 'C55-K01',  name: 'Khung bao PMA 55', weight: 1.15, angle: '45°' },
+                    sash:    { code: 'C55-C01',  name: 'Cánh mở quay PMA 55', weight: 1.38, angle: '45°' },
+                    mullion: { code: 'D55-01',   name: 'Đố tĩnh chia khung / Fix', weight: 1.05, angle: '90°' },
+                    muntin:  { code: 'DC55-01',  name: 'Đố chia ô trong cánh', weight: 0.85, angle: '90°' },
+                    dodo:    { code: 'DD55-01',  name: 'Đố động giữa 2 cánh', weight: 0.72, angle: '90°' },
+                    pano:    { code: 'PMA-PN55', name: 'Lá pano hộp nhôm PMA 55', weight: 0.82, angle: '90°' },
+                    bead:    { code: 'N55-01',   name: 'Nẹp sập kính PMA 55', weight: 0.28, angle: '45°' }
+                }
+            },
+            pma55_platinum: {
+                id: 'pma55_platinum',
+                name: 'PMA 55 Cạnh vát / Platinum',
+                shortName: 'PMA 55 Platinum',
+                thickness: '1.6mm',
+                stockLen: 6000,
+                kerf: 4,
+                deductions: {
+                    frameWidth: 55,
+                    sashProfileWidth: 82,
+                    mullionWidth: 48,
+                    muntinWidth: 42,
+                    panoCoverWidth: 100,
+                    sashGap: 5,
+                    sashGlassDeduct: 146,
+                    fixGlassDeduct: 18,
+                    beadOffset: 22
+                },
+                profiles: {
+                    frame:   { code: 'PL55-K01', name: 'Khung bao Platinum 55', weight: 1.28, angle: '45°' },
+                    sash:    { code: 'PL55-C01', name: 'Cánh vát Platinum 55', weight: 1.52, angle: '45°' },
+                    mullion: { code: 'PL55-D01', name: 'Đố tĩnh Platinum 55', weight: 1.18, angle: '90°' },
+                    muntin:  { code: 'PL55-DC1', name: 'Đố chia ô trong cánh', weight: 0.92, angle: '90°' },
+                    dodo:    { code: 'PL55-DD1', name: 'Đố động Platinum', weight: 0.80, angle: '90°' },
+                    pano:    { code: 'PMA-PN55', name: 'Lá pano hộp nhôm Platinum', weight: 0.82, angle: '90°' },
+                    bead:    { code: 'PL55-N01', name: 'Nẹp kính Platinum', weight: 0.31, angle: '45°' }
+                }
+            },
+            pma93_slide: {
+                id: 'pma93_slide',
+                name: 'PMA 93 Lùa / Trượt (Cửa đi & Cửa sổ)',
+                shortName: 'PMA 93 Lùa/Trượt',
+                thickness: '1.4mm',
+                stockLen: 6000,
+                kerf: 4,
+                deductions: {
+                    frameWidth: 42,
+                    sashProfileWidth: 64,
+                    mullionWidth: 40,
+                    muntinWidth: 38,
+                    panoCoverWidth: 100,
+                    sashGap: 16,
+                    sashGlassDeduct: 112,
+                    fixGlassDeduct: 16,
+                    beadOffset: 15
+                },
+                profiles: {
+                    frame:   { code: 'L93-K01',  name: 'Khung bao / Ray lùa 93', weight: 1.24, angle: '90°' },
+                    sash:    { code: 'L93-C01',  name: 'Cánh trơn / cánh móc 93', weight: 1.14, angle: '90°' },
+                    mullion: { code: 'L93-D01',  name: 'Đố tĩnh chia khung 93', weight: 0.96, angle: '90°' },
+                    muntin:  { code: 'L93-DC1',  name: 'Đố chia ô trong cánh lùa', weight: 0.78, angle: '90°' },
+                    dodo:    { code: 'L93-M01',  name: 'Thanh ốp móc cánh lùa', weight: 0.65, angle: '90°' },
+                    pano:    { code: 'PMA-PN93', name: 'Lá pano hộp cửa lùa 93', weight: 0.78, angle: '90°' },
+                    bead:    { code: 'N93-01',   name: 'Nẹp kính / Ron nêm', weight: 0.24, angle: '90°' }
+                }
+            }
+        };
+
+        function loadCatalog() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    Object.keys(DEFAULT_SYSTEMS).forEach(sysId => {
+                        if (parsed[sysId]) {
+                            parsed[sysId].deductions = { ...DEFAULT_SYSTEMS[sysId].deductions, ...(parsed[sysId].deductions || {}) };
+                            parsed[sysId].profiles = { ...DEFAULT_SYSTEMS[sysId].profiles, ...(parsed[sysId].profiles || {}) };
+                        }
+                    });
+                    return parsed;
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_SYSTEMS));
+        }
+
+        let catalog = loadCatalog();
+        let currentSystemId = 'pma55_swing';
+        let totalW = 1600;
+        let totalH = 2200;
+        let nodeIdCounter = 1;
+        let rootNode = null;
+        let selectedNodeId = null;
+        let historyStack = [];
+        let lastExportData = { cuts: [], glass: [] };
+
+        // ============================================================
+        // 2. TREE-BASED MODEL WITH SASH SUB-DIVISIONS (Chia ô trong cánh)
+        // ============================================================
+        function createLeaf(type = 'fix', ratio = 1, subdiv = null) {
+            return {
+                id: 'n' + (nodeIdCounter++),
+                kind: 'leaf',
+                type: type, // 'fix', 'open-left', 'open-right', 'awning', 'slide-left', 'slide-right'
+                ratio: ratio,
+                // subdiv: { hBars: 0, vBars: 0, rowRatios: [], colRatios: [], cells: {} }
+                // cells key format: "r-c" => 'glass' | 'pano'
+                subdiv: subdiv || { hBars: 0, vBars: 0, rowRatios: [1], colRatios: [1], cells: { '0-0': 'glass' } }
+            };
+        }
+
+        function createSplit(direction, children, ratio = 1) {
+            return {
+                id: 'n' + (nodeIdCounter++),
+                kind: 'split',
+                direction: direction,
+                children: children,
+                ratio: ratio
+            };
+        }
+
+        function cloneTree(n) { return JSON.parse(JSON.stringify(n)); }
+        function pushHistory() {
+            historyStack.push(cloneTree(rootNode));
+            if (historyStack.length > 25) historyStack.shift();
+            document.getElementById('btn-undo').disabled = false;
+        }
+        function undo() {
+            if (!historyStack.length) return;
+            rootNode = historyStack.pop();
+            if (!findNodeById(rootNode, selectedNodeId)) {
+                const l = getAllLeaves(rootNode)[0];
+                selectedNodeId = l ? l.id : null;
+            }
+            document.getElementById('btn-undo').disabled = historyStack.length === 0;
+            renderAll();
+        }
+        function findNodeById(node, id) {
+            if (!node) return null;
+            if (node.id === id) return node;
+            if (node.kind === 'split') {
+                for (const c of node.children) {
+                    const f = findNodeById(c, id);
+                    if (f) return f;
+                }
+            }
+            return null;
+        }
+        function findParent(node, targetId, parent = null) {
+            if (!node) return null;
+            if (node.id === targetId) return parent;
+            if (node.kind === 'split') {
+                for (const c of node.children) {
+                    const p = findParent(c, targetId, node);
+                    if (p) return p;
+                }
+            }
+            return null;
+        }
+        function getAllLeaves(node, list = []) {
+            if (!node) return list;
+            if (node.kind === 'leaf') list.push(node);
+            else node.children.forEach(c => getAllLeaves(c, list));
+            return list;
+        }
+
+        function computeLayout(node, x, y, w, h, frameW, mullionW, results = { leaves: [], mullions: [] }) {
+            node.rect = { x, y, w, h };
+            if (node.kind === 'leaf') {
+                results.leaves.push(node);
+            } else {
+                const n = node.children.length;
+                const totalRatio = node.children.reduce((s, c) => s + (c.ratio || 1), 0);
+                if (node.direction === 'vertical') {
+                    const availW = Math.max(0, w - mullionW * (n - 1));
+                    let curX = x;
+                    node.children.forEach((child, idx) => {
+                        const childW = availW * ((child.ratio || 1) / totalRatio);
+                        computeLayout(child, curX, y, childW, h, frameW, mullionW, results);
+                        curX += childW;
+                        if (idx < n - 1) {
+                            results.mullions.push({ dir: 'vertical', x: curX, y, w: mullionW, h, len: Math.round(h) });
+                            curX += mullionW;
+                        }
+                    });
+                } else {
+                    const availH = Math.max(0, h - mullionW * (n - 1));
+                    let curY = y;
+                    node.children.forEach((child, idx) => {
+                        const childH = availH * ((child.ratio || 1) / totalRatio);
+                        computeLayout(child, x, curY, w, childH, frameW, mullionW, results);
+                        curY += childH;
+                        if (idx < n - 1) {
+                            results.mullions.push({ dir: 'horizontal', x, y: curY, w, h: mullionW, len: Math.round(w) });
+                            curY += mullionW;
+                        }
+                    });
+                }
+            }
+            return results;
+        }
+
+        // ============================================================
+        // 3. PRESETS (DOORS & WINDOWS)
+        // ============================================================
+        function applyPreset(name) {
+            pushHistory();
+            if (name === 'd_1leaf') {
+                rootNode = createLeaf('open-left', 1, { hBars: 1, vBars: 0, rowRatios: [0.65, 0.35], colRatios: [1], cells: { '0-0': 'glass', '1-0': 'pano-h' } });
+            } else if (name === 'd_2leaf') {
+                rootNode = createSplit('vertical', [createLeaf('open-left', 1), createLeaf('open-right', 1)]);
+            } else if (name === 'd_2leaf_fix_top') {
+                rootNode = createSplit('horizontal', [
+                    createLeaf('fix', 0.24),
+                    createSplit('vertical', [createLeaf('open-left', 1), createLeaf('open-right', 1)], 0.76)
+                ]);
+            } else if (name === 'd_4leaf') {
+                rootNode = createSplit('vertical', [
+                    createLeaf('open-left', 1), createLeaf('open-left', 1),
+                    createLeaf('open-right', 1), createLeaf('open-right', 1)
+                ]);
+            } else if (name === 'd_fix_sides') {
+                rootNode = createSplit('vertical', [
+                    createLeaf('fix', 0.55), createLeaf('open-left', 1),
+                    createLeaf('open-right', 1), createLeaf('fix', 0.55)
+                ]);
+            } else if (name === 'd_slide2') {
+                rootNode = createSplit('vertical', [createLeaf('slide-right', 1), createLeaf('slide-left', 1)]);
+            } else if (name === 'd_slide4') {
+                rootNode = createSplit('vertical', [
+                    createLeaf('slide-right', 1), createLeaf('slide-right', 1),
+                    createLeaf('slide-left', 1), createLeaf('slide-left', 1)
+                ]);
+            } else if (name === 'w_1leaf') {
+                rootNode = createLeaf('open-left', 1);
+            } else if (name === 'w_2leaf') {
+                rootNode = createSplit('vertical', [createLeaf('open-left', 1), createLeaf('open-right', 1)]);
+            } else if (name === 'w_4leaf') {
+                rootNode = createSplit('vertical', [
+                    createLeaf('open-left', 1), createLeaf('open-left', 1),
+                    createLeaf('open-right', 1), createLeaf('open-right', 1)
+                ]);
+            } else if (name === 'w_awning1') {
+                rootNode = createLeaf('awning', 1);
+            } else if (name === 'w_awning2') {
+                rootNode = createSplit('vertical', [createLeaf('awning', 1), createLeaf('awning', 1)]);
+            } else if (name === 'w_slide2') {
+                rootNode = createSplit('vertical', [createLeaf('slide-right', 1), createLeaf('slide-left', 1)]);
+            } else if (name === 'w_fix_top') {
+                rootNode = createSplit('horizontal', [
+                    createLeaf('fix', 0.28),
+                    createSplit('vertical', [createLeaf('open-left', 1), createLeaf('open-right', 1)], 0.72)
+                ]);
+            } else if (name === 'w_fix_bot') {
+                rootNode = createSplit('horizontal', [
+                    createSplit('vertical', [createLeaf('open-left', 1), createLeaf('open-right', 1)], 0.72),
+                    createLeaf('fix', 0.28)
+                ]);
+            } else if (name === 'w_fix_center') {
+                rootNode = createSplit('vertical', [
+                    createLeaf('open-left', 0.8), createLeaf('fix', 1.2), createLeaf('open-right', 0.8)
+                ]);
+            }
+            const leaves = getAllLeaves(rootNode);
+            selectedNodeId = leaves.length ? leaves[0].id : null;
+            renderAll();
+        }
+
+        function resetDesign() { applyPreset('d_2leaf_fix_top'); }
+
+        function splitSelectedCell(dir) {
+            if (!selectedNodeId) return;
+            const node = findNodeById(rootNode, selectedNodeId);
+            if (!node || node.kind !== 'leaf') return;
+            pushHistory();
+            const parent = findParent(rootNode, selectedNodeId);
+            const ns = createSplit(dir, [
+                createLeaf(node.type, 1),
+                createLeaf(node.type === 'fix' ? 'fix' : (dir === 'vertical' ? 'open-right' : 'fix'), 1)
+            ], node.ratio);
+            if (!parent) rootNode = ns;
+            else parent.children[parent.children.findIndex(c => c.id === selectedNodeId)] = ns;
+            selectedNodeId = ns.children[0].id;
+            renderAll();
+        }
+
+        function mergeParent() {
+            const parent = findParent(rootNode, selectedNodeId);
+            if (!parent) return;
+            pushHistory();
+            const gp = findParent(rootNode, parent.id);
+            const nl = createLeaf('fix', parent.ratio);
+            if (!gp) rootNode = nl;
+            else gp.children[gp.children.findIndex(c => c.id === parent.id)] = nl;
+            selectedNodeId = nl.id;
+            renderAll();
+        }
+
+        function changeSelectedCellType() {
+            const node = findNodeById(rootNode, selectedNodeId);
+            if (!node) return;
+            pushHistory();
+            node.type = document.getElementById('cell-type-select').value;
+            renderAll();
+        }
+
+        function updateSelectedCellSize(axis) {
+            const node = findNodeById(rootNode, selectedNodeId);
+            const parent = findParent(rootNode, selectedNodeId);
+            if (!node || !parent) return;
+            const val = parseFloat(document.getElementById(axis === 'w' ? 'cell-w-input' : 'cell-h-input').value);
+            if (isNaN(val) || val < 150) return;
+            if ((axis === 'w' && parent.direction !== 'vertical') || (axis === 'h' && parent.direction !== 'horizontal')) return;
+            pushHistory();
+            const curVal = axis === 'w' ? node.rect.w : node.rect.h;
+            const diff = val - curVal;
+            const n = parent.children.length;
+            parent.children.forEach(c => {
+                const cVal = axis === 'w' ? c.rect.w : c.rect.h;
+                c.ratio = c.id === node.id ? val : Math.max(150, cVal - diff / (n - 1));
+            });
+            renderAll();
+        }
+
+        function updateDimensions() {
+            totalW = Math.max(300, Math.min(6000, parseInt(document.getElementById('input-width').value, 10) || 1600));
+            totalH = Math.max(300, Math.min(4000, parseInt(document.getElementById('input-height').value, 10) || 2200));
+            renderAll();
+        }
+
+        // Update sash internal subdivisions (đố ngang / đố dọc trong cánh)
+        function updateSashSubdiv() {
+            const node = findNodeById(rootNode, selectedNodeId);
+            if (!node || node.type === 'fix') return;
+            const hBars = Math.max(0, Math.min(5, parseInt(document.getElementById('sash-h-bars').value, 10) || 0));
+            const vBars = Math.max(0, Math.min(5, parseInt(document.getElementById('sash-v-bars').value, 10) || 0));
+            const rows = hBars + 1;
+            const cols = vBars + 1;
+            const old = node.subdiv || { rowRatios: [], colRatios: [], cells: {} };
+            const rowRatios = Array.from({ length: rows }, (_, i) => old.rowRatios[i] || 1);
+            const colRatios = Array.from({ length: cols }, (_, i) => old.colRatios[i] || 1);
+            const cells = {};
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const k = `${r}-${c}`;
+                    cells[k] = old.cells[k] || 'glass';
+                }
+            }
+            pushHistory();
+            node.subdiv = { hBars, vBars, rowRatios, colRatios, cells };
+            renderAll();
+        }
+
+        function toggleSubCellMat(key, mat) {
+            const node = findNodeById(rootNode, selectedNodeId);
+            if (!node || !node.subdiv) return;
+            pushHistory();
+            node.subdiv.cells[key] = mat;
+            renderAll();
+        }
+
+        function updateSubRowRatio(idx, val) {
+            const node = findNodeById(rootNode, selectedNodeId);
+            if (!node || !node.subdiv) return;
+            const v = Math.max(0.1, parseFloat(val) || 1);
+            node.subdiv.rowRatios[idx] = v;
+            renderAll();
+        }
+
+        // ============================================================
+        // 4. SVG CAD RENDERER (Frame, Fix, Sash, Muntins, Dimensions)
+        // ============================================================
+        const TYPE_META = {
+            'fix':         { label: 'FIX',  fill: '#e0f2fe', stroke: '#0284c7', text: 'Ô Fix cố định' },
+            'open-left':   { label: 'MQ-T', fill: '#eff6ff', stroke: '#2563eb', text: 'Mở quay trái' },
+            'open-right':  { label: 'MQ-P', fill: '#eff6ff', stroke: '#2563eb', text: 'Mở quay phải' },
+            'awning':      { label: 'MH',   fill: '#eef2ff', stroke: '#4f46e5', text: 'Mở hất' },
+            'slide-left':  { label: 'L-T',  fill: '#ecfdf5', stroke: '#059669', text: 'Lùa trái' },
+            'slide-right': { label: 'L-P',  fill: '#ecfdf5', stroke: '#059669', text: 'Lùa phải' }
+        };
+
+        function renderSVG(layout) {
+            const svg = document.getElementById('door-svg');
+            const padL = 70, padR = 30, padT = 30, padB = 64;
+            const vbW = 640, vbH = 520;
+            const drawW = vbW - padL - padR, drawH = vbH - padT - padB;
+            const scale = Math.min(drawW / totalW, drawH / totalH);
+            const scaledW = totalW * scale, scaledH = totalH * scale;
+            const ox = padL + (drawW - scaledW) / 2;
+            const oy = padT + (drawH - scaledH) / 2;
+            const sys = catalog[currentSystemId];
+
+            let html = `
+                <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                    </marker>
+                </defs>
+                <rect x="${ox}" y="${oy}" width="${scaledW}" height="${scaledH}" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+            `;
+
+            layout.leaves.forEach((leaf, idx) => {
+                const lx = ox + leaf.rect.x * scale;
+                const ly = oy + leaf.rect.y * scale;
+                const lw = leaf.rect.w * scale;
+                const lh = leaf.rect.h * scale;
+                const meta = TYPE_META[leaf.type] || TYPE_META['fix'];
+                const isSel = leaf.id === selectedNodeId;
+                const isSash = leaf.type !== 'fix';
+                const sashPad = isSash ? Math.max(5, Math.min(14, sys.deductions.sashProfileWidth * 0.45 * scale)) : 2;
+
+                html += `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}"
+                    fill="${isSash ? '#475569' : meta.fill}"
+                    stroke="${isSel ? '#2563eb' : '#1e293b'}"
+                    stroke-width="${isSel ? 3 : 1}"
+                    class="door-cell ${isSel ? 'door-cell-selected' : ''}"
+                    onclick="selectNode('${leaf.id}')"/>`;
+
+                const gx = lx + sashPad, gy = ly + sashPad;
+                const gw = Math.max(0, lw - sashPad * 2), gh = Math.max(0, lh - sashPad * 2);
+
+                if (isSash) {
+                    const sd = leaf.subdiv || { hBars: 0, vBars: 0, rowRatios: [1], colRatios: [1], cells: { '0-0': 'glass' } };
+                    const rows = sd.hBars + 1, cols = sd.vBars + 1;
+                    const totRR = sd.rowRatios.reduce((a, b) => a + b, 0);
+                    const totCR = sd.colRatios.reduce((a, b) => a + b, 0);
+                    const barPx = Math.max(3, sys.deductions.muntinWidth * 0.5 * scale);
+                    const availGH = Math.max(0, gh - barPx * sd.hBars);
+                    const availGW = Math.max(0, gw - barPx * sd.vBars);
+
+                    let cy = gy;
+                    for (let r = 0; r < rows; r++) {
+                        const ch = availGH * (sd.rowRatios[r] / totRR);
+                        let cx = gx;
+                        for (let c = 0; c < cols; c++) {
+                            const cw = availGW * (sd.colRatios[c] / totCR);
+                            const mat = sd.cells[`${r}-${c}`] || 'glass';
+                            const isPano = mat === 'pano' || mat === 'pano-h' || mat === 'pano-v';
+                            const isVerticalPano = mat === 'pano-v';
+                            const fill = isPano ? '#e2e8f0' : meta.fill;
+                            const stroke = isPano ? '#475569' : meta.stroke;
+                            html += `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" fill="${fill}" stroke="${stroke}" stroke-width="0.9" pointer-events="none"/>`;
+                            if (isPano) {
+                                // Render metallic aluminum slat lines (horizontal or vertical)
+                                if (isVerticalPano) {
+                                    const step = Math.max(4, Math.min(8, cw / 5));
+                                    for (let sx = cx + step; sx < cx + cw - 1; sx += step) {
+                                        html += `<line x1="${sx}" y1="${cy}" x2="${sx}" y2="${cy+ch}" stroke="#64748b" stroke-width="0.7" opacity="0.65" pointer-events="none"/>`;
+                                    }
+                                } else {
+                                    const step = Math.max(4, Math.min(8, ch / 5));
+                                    for (let sy = cy + step; sy < cy + ch - 1; sy += step) {
+                                        html += `<line x1="${cx}" y1="${sy}" x2="${cx+cw}" y2="${sy}" stroke="#64748b" stroke-width="0.7" opacity="0.65" pointer-events="none"/>`;
+                                    }
+                                }
+                                if (cw > 34 && ch > 18) {
+                                    const pLabel = isVerticalPano ? 'PANO ĐỨNG' : 'PANO NGANG';
+                                    html += `<rect x="${cx+cw/2-28}" y="${cy+ch/2-6}" width="56" height="12" rx="2" fill="rgba(255,255,255,0.82)" pointer-events="none"/>`;
+                                    html += `<text x="${cx+cw/2}" y="${cy+ch/2+3}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#1e293b" pointer-events="none">${pLabel}</text>`;
+                                }
+                            }
+                            cx += cw;
+                            if (c < cols - 1) {
+                                html += `<rect x="${cx}" y="${cy}" width="${barPx}" height="${ch}" fill="#334155" pointer-events="none"/>`;
+                                cx += barPx;
+                            }
+                        }
+                        cy += ch;
+                        if (r < rows - 1) {
+                            html += `<rect x="${gx}" y="${cy}" width="${gw}" height="${barPx}" fill="#334155" pointer-events="none"/>`;
+                            cy += barPx;
+                        }
+                    }
+                } else {
+                    // FIX cell diagonal faint lines
+                    html += `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="${meta.fill}" stroke="${meta.stroke}" stroke-width="1" pointer-events="none"/>`;
+                    html += `<line x1="${gx}" y1="${gy}" x2="${gx+gw}" y2="${gy+gh}" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="4,4" opacity="0.7" pointer-events="none"/>`;
+                    html += `<line x1="${gx+gw}" y1="${gy}" x2="${gx}" y2="${gy+gh}" stroke="#38bdf8" stroke-width="0.8" stroke-dasharray="4,4" opacity="0.7" pointer-events="none"/>`;
+                }
+
+                // Opening CAD Symbols
+                if (leaf.type === 'open-left') {
+                    html += `<polyline points="${gx},${gy} ${gx+gw},${gy+gh/2} ${gx},${gy+gh}" fill="none" stroke="${meta.stroke}" stroke-width="1.4" stroke-dasharray="5,4" pointer-events="none"/>`;
+                    html += `<rect x="${gx+gw-3}" y="${gy+gh/2-10}" width="4" height="20" rx="1" fill="#0f172a" pointer-events="none"/>`;
+                } else if (leaf.type === 'open-right') {
+                    html += `<polyline points="${gx+gw},${gy} ${gx},${gy+gh/2} ${gx+gw},${gy+gh}" fill="none" stroke="${meta.stroke}" stroke-width="1.4" stroke-dasharray="5,4" pointer-events="none"/>`;
+                    html += `<rect x="${gx-1}" y="${gy+gh/2-10}" width="4" height="20" rx="1" fill="#0f172a" pointer-events="none"/>`;
+                } else if (leaf.type === 'awning') {
+                    html += `<polyline points="${gx},${gy} ${gx+gw/2},${gy+gh} ${gx+gw},${gy}" fill="none" stroke="${meta.stroke}" stroke-width="1.4" stroke-dasharray="5,4" pointer-events="none"/>`;
+                } else if (leaf.type === 'slide-left') {
+                    html += `<line x1="${gx+gw*0.75}" y1="${gy+gh/2}" x2="${gx+gw*0.25}" y2="${gy+gh/2}" stroke="${meta.stroke}" stroke-width="2" marker-end="url(#arrow)" pointer-events="none"/>`;
+                } else if (leaf.type === 'slide-right') {
+                    html += `<line x1="${gx+gw*0.25}" y1="${gy+gh/2}" x2="${gx+gw*0.75}" y2="${gy+gh/2}" stroke="${meta.stroke}" stroke-width="2" marker-end="url(#arrow)" pointer-events="none"/>`;
+                }
+
+                if (gw > 36 && gh > 26) {
+                    const cx = gx + gw / 2, cy = gy + gh / 2;
+                    html += `<rect x="${cx-28}" y="${cy-13}" width="56" height="24" rx="3" fill="rgba(255,255,255,0.78)" pointer-events="none"/>`;
+                    html += `<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a" pointer-events="none">#${idx+1} ${meta.label}</text>`;
+                    html += `<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#475569" pointer-events="none">${Math.round(leaf.rect.w)}x${Math.round(leaf.rect.h)}</text>`;
+                }
+            });
+
+            // Static Mullions
+            layout.mullions.forEach(m => {
+                html += `<rect x="${ox+m.x*scale}" y="${oy+m.y*scale}" width="${Math.max(2,m.w*scale)}" height="${Math.max(2,m.h*scale)}" fill="#0f172a" pointer-events="none"/>`;
+            });
+
+            // Dimension Lines (W bottom, H left)
+            const dimY = oy + scaledH + 28;
+            html += `
+                <line x1="${ox}" y1="${oy+scaledH+5}" x2="${ox}" y2="${dimY+7}" stroke="#94a3b8"/>
+                <line x1="${ox+scaledW}" y1="${oy+scaledH+5}" x2="${ox+scaledW}" y2="${dimY+7}" stroke="#94a3b8"/>
+                <line x1="${ox}" y1="${dimY}" x2="${ox+scaledW}" y2="${dimY}" stroke="#475569" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                <rect x="${ox+scaledW/2-34}" y="${dimY-9}" width="68" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+                <text x="${ox+scaledW/2}" y="${dimY+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${totalW} mm</text>
+            `;
+            const dimX = ox - 28;
+            html += `
+                <line x1="${ox-5}" y1="${oy}" x2="${dimX-7}" y2="${oy}" stroke="#94a3b8"/>
+                <line x1="${ox-5}" y1="${oy+scaledH}" x2="${dimX-7}" y2="${oy+scaledH}" stroke="#94a3b8"/>
+                <line x1="${dimX}" y1="${oy}" x2="${dimX}" y2="${oy+scaledH}" stroke="#475569" stroke-width="1.2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                <g transform="translate(${dimX},${oy+scaledH/2}) rotate(-90)">
+                    <rect x="-34" y="-9" width="68" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+                    <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${totalH} mm</text>
+                </g>
+            `;
+            svg.innerHTML = html;
+        }
+
+        function selectNode(id) { selectedNodeId = id; renderAll(); }
+
+        function updateCellToolbar(layout) {
+            const idx = layout.leaves.findIndex(l => l.id === selectedNodeId);
+            const node = idx !== -1 ? layout.leaves[idx] : null;
+            if (!node) return;
+            document.getElementById('selected-cell-label').textContent = `Đang chọn: Ô #${idx+1} (${TYPE_META[node.type].text})`;
+            document.getElementById('cell-type-select').value = node.type;
+            document.getElementById('cell-w-input').value = Math.round(node.rect.w);
+            document.getElementById('cell-h-input').value = Math.round(node.rect.h);
+            document.getElementById('btn-merge').disabled = !findParent(rootNode, node.id);
+
+            const panel = document.getElementById('sash-subdiv-panel');
+            if (node.type === 'fix') {
+                panel.classList.add('hidden');
+            } else {
+                panel.classList.remove('hidden');
+                const sd = node.subdiv || { hBars: 0, vBars: 0, rowRatios: [1], colRatios: [1], cells: { '0-0': 'glass' } };
+                document.getElementById('sash-h-bars').value = sd.hBars;
+                document.getElementById('sash-v-bars').value = sd.vBars;
+                const sc = document.getElementById('sash-subcells-controls');
+                if (sd.hBars > 0 || sd.vBars > 0) {
+                    let h = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 border-t border-slate-100">`;
+                    for (let r = 0; r <= sd.hBars; r++) {
+                        for (let c = 0; c <= sd.vBars; c++) {
+                            const k = `${r}-${c}`;
+                            const mat = sd.cells[k] === 'pano' ? 'pano-h' : (sd.cells[k] || 'glass');
+                            h += `<div class="flex items-center justify-between bg-slate-50 px-2 py-1 rounded border border-slate-200">
+                                <span class="font-semibold text-slate-700">Ô [${r+1},${c+1}]</span>
+                                <select onchange="toggleSubCellMat('${k}', this.value)" class="text-[10px] font-bold bg-white border border-slate-300 rounded px-1 py-0.5">
+                                    <option value="glass" ${mat==='glass'?'selected':''}>Kính</option>
+                                    <option value="pano-h" ${mat==='pano-h'?'selected':''}>Pano nhôm (Xếp ngang)</option>
+                                    <option value="pano-v" ${mat==='pano-v'?'selected':''}>Pano nhôm (Xếp đứng)</option>
+                                </select>
+                            </div>`;
+                        }
+                    }
+                    h += `</div>`;
+                    if (sd.hBars > 0) {
+                        h += `<div class="flex flex-wrap items-center gap-2 pt-1 text-[10px] text-slate-600">Tỷ lệ hàng: ` +
+                            sd.rowRatios.map((rr, i) => `<label>H${i+1}: <input type="number" step="0.05" value="${rr}" onchange="updateSubRowRatio(${i}, this.value)" class="w-12 px-1 border rounded"></label>`).join('') +
+                            `</div>`;
+                    }
+                    sc.innerHTML = h;
+                } else {
+                    sc.innerHTML = `<span class="text-[10px] text-slate-400 italic">Nhập số đố ngang hoặc đố dọc > 0 để chia ô bên trong cánh cửa.</span>`;
+                }
+            }
+        }
+
+        // ============================================================
+        // 5. MATERIAL CALCULATION & 1D 6000mm OPTIMIZATION
+        // ============================================================
+        function optimizeBars1D(cuts, stockLen = 6000, kerf = 4) {
+            const usable = Math.max(500, stockLen - 50); // trừ 50mm đầu đuôi
+            const sorted = [...cuts].sort((a, b) => b - a);
+            const bins = [];
+            for (const cut of sorted) {
+                if (cut <= 0) continue;
+                let placed = false;
+                for (const bin of bins) {
+                    const used = bin.reduce((s, x) => s + x + kerf, 0);
+                    if (used + cut <= usable) { bin.push(cut); placed = true; break; }
+                }
+                if (!placed) bins.push([cut]);
+            }
+            return bins.map(b => {
+                const used = b.reduce((s, x) => s + x, 0);
+                return { cuts: b, used, waste: Math.max(0, stockLen - used) };
+            });
+        }
+
+        function recalculate() {
+            const sys = catalog[currentSystemId];
+            const ded = sys.deductions;
+            const qty = Math.max(1, parseInt(document.getElementById('input-qty').value, 10) || 1);
+            const glassSelect = document.getElementById('input-glass');
+            const glassOpt = glassSelect.options[glassSelect.selectedIndex];
+
+            const innerW = Math.max(100, totalW - ded.frameWidth * 2);
+            const innerH = Math.max(100, totalH - ded.frameWidth * 2);
+            const layout = computeLayout(rootNode, ded.frameWidth, ded.frameWidth, innerW, innerH, ded.frameWidth, ded.mullionWidth);
+            renderSVG(layout);
+            updateCellToolbar(layout);
+
+            const cutGroups = [];
+            const allCutsByCode = {};
+
+            function addCut(groupName, profile, count, lengthMm, note = '') {
+                const len = Math.max(0, Math.round(lengthMm));
+                const totalCount = count * qty;
+                if (totalCount <= 0 || len <= 0) return;
+                cutGroups.push({
+                    groupName,
+                    code: profile.code,
+                    name: note ? `${profile.name} (${note})` : profile.name,
+                    qty: totalCount,
+                    len,
+                    angle: profile.angle,
+                    weightPerM: profile.weight
+                });
+                if (!allCutsByCode[profile.code]) allCutsByCode[profile.code] = { profile, cuts: [] };
+                for (let i = 0; i < totalCount; i++) allCutsByCode[profile.code].cuts.push(len);
+            }
+
+            // 1. Khung bao
+            addCut('Khung bao', sys.profiles.frame, 2, totalW);
+            addCut('Khung bao', sys.profiles.frame, 2, totalH);
+
+            // 2. Đố tĩnh chia khung & Ô Fix
+            layout.mullions.forEach(m => addCut('Đố tĩnh / Fix', sys.profiles.mullion, 1, m.len));
+
+            // 3. Cánh, Đố chia ô trong cánh, Pano nhôm (bảng nhôm) & Kính (bảng kính)
+            const glassList = [];
+            let sashCount = 0, totalHinges = 0, totalLocks = 0, totalRollers = 0, totalBeadMm = 0;
+            const panoCoverW = Math.max(20, ded.panoCoverWidth || 100);
+
+            layout.leaves.forEach((leaf, idx) => {
+                const lw = leaf.rect.w, lh = leaf.rect.h;
+                if (leaf.type === 'fix') {
+                    const gw = Math.max(50, Math.round(lw - ded.fixGlassDeduct));
+                    const gh = Math.max(50, Math.round(lh - ded.fixGlassDeduct));
+                    glassList.push({ label: `Ô #${idx+1}`, cat: 'Ô Fix', w: gw, h: gh, qty });
+                    const bw = Math.max(50, lw - ded.beadOffset * 2), bh = Math.max(50, lh - ded.beadOffset * 2);
+                    addCut('Nẹp kính', sys.profiles.bead, 2, bw);
+                    addCut('Nẹp kính', sys.profiles.bead, 2, bh);
+                    totalBeadMm += (bw * 2 + bh * 2) * qty;
+                } else {
+                    sashCount++;
+                    const sw = Math.round(lw - ded.sashGap * 2);
+                    const sh = Math.round(lh - ded.sashGap * 2);
+                    addCut('Khung cánh', sys.profiles.sash, 2, sw);
+                    addCut('Khung cánh', sys.profiles.sash, 2, sh);
+
+                    const sd = leaf.subdiv || { hBars: 0, vBars: 0, rowRatios: [1], colRatios: [1], cells: { '0-0': 'glass' } };
+                    const rows = sd.hBars + 1, cols = sd.vBars + 1;
+                    const sashInnerW = Math.max(50, sw - ded.sashProfileWidth * 2);
+                    const sashInnerH = Math.max(50, sh - ded.sashProfileWidth * 2);
+
+                    // Đố chia ngang / dọc trong cánh
+                    if (sd.hBars > 0) addCut('Đố chia cánh', sys.profiles.muntin, sd.hBars, sashInnerW);
+                    if (sd.vBars > 0) addCut('Đố chia cánh', sys.profiles.muntin, sd.vBars, sashInnerH);
+
+                    const totRR = sd.rowRatios.reduce((a, b) => a + b, 0);
+                    const totCR = sd.colRatios.reduce((a, b) => a + b, 0);
+                    const availW = Math.max(50, (sw - ded.sashGlassDeduct) - ded.muntinWidth * sd.vBars);
+                    const availH = Math.max(50, (sh - ded.sashGlassDeduct) - ded.muntinWidth * sd.hBars);
+
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const cellW = Math.max(40, Math.round(availW * (sd.colRatios[c] / totCR)));
+                            const cellH = Math.max(40, Math.round(availH * (sd.rowRatios[r] / totRR)));
+                            const mat = sd.cells[`${r}-${c}`] || 'glass';
+                            const isPano = mat === 'pano' || mat === 'pano-h' || mat === 'pano-v';
+                            const label = (sd.hBars > 0 || sd.vBars > 0) ? `Cánh #${idx+1} [${r+1},${c+1}]` : `Cánh #${idx+1}`;
+
+                            if (isPano) {
+                                // Pano nhôm là thanh profile trong catalog PMA -> Đưa vào Bảng 1 (Cắt nhôm) & Bảng 2 (Tối ưu 6m)
+                                const isVertical = mat === 'pano-v';
+                                const spanToCover = isVertical ? cellW : cellH;
+                                const cutLen = isVertical ? cellH : cellW;
+                                const fullSlats = Math.floor(spanToCover / panoCoverW);
+                                const remMm = Math.round(spanToCover % panoCoverW);
+                                const totalSlats = Math.max(1, Math.ceil(spanToCover / panoCoverW));
+                                const slatDetail = remMm > 0
+                                    ? `${label} - ${isVertical ? 'Xếp đứng' : 'Xếp ngang'}: ${fullSlats} lá nguyên + 1 lá xẻ ${remMm}mm`
+                                    : `${label} - ${isVertical ? 'Xếp đứng' : 'Xếp ngang'}: ${totalSlats} lá nguyên`;
+                                addCut('Pano nhôm', sys.profiles.pano, totalSlats, cutLen, slatDetail);
+                            } else {
+                                // Kính thực sự -> Đưa vào Bảng 3 (Bảng số đo kính)
+                                glassList.push({ label, cat: TYPE_META[leaf.type].text, w: cellW, h: cellH, qty });
+                            }
+
+                            // Nẹp sập giữ kính / giữ tấm pano
+                            addCut('Nẹp kính', sys.profiles.bead, 2, cellW + 8);
+                            addCut('Nẹp kính', sys.profiles.bead, 2, cellH + 8);
+                            totalBeadMm += (cellW + cellH + 16) * 2 * qty;
+                        }
+                    }
+
+                    if (leaf.type.startsWith('slide')) totalRollers += 2 * qty;
+                    else if (leaf.type === 'awning') totalHinges += 2 * qty;
+                    else totalHinges += 3 * qty;
+                    totalLocks += qty;
+                }
+            });
+
+            if (sashCount >= 2 && currentSystemId !== 'pma93_slide') {
+                addCut('Đố động', sys.profiles.dodo, Math.floor(sashCount / 2), Math.round(innerH * 0.78));
+            }
+
+            lastExportData = { cuts: cutGroups, glass: glassList };
+
+            // Render Cut List
+            const tbody = document.getElementById('cutlist-tbody');
+            tbody.innerHTML = '';
+            let gLenM = 0, gWeightKg = 0;
+            cutGroups.forEach(it => {
+                const lenM = (it.len * it.qty) / 1000;
+                const wKg = lenM * it.weightPerM;
+                gLenM += lenM; gWeightKg += wKg;
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-2"><div class="text-[10px] text-slate-400 font-semibold">${it.groupName}</div><div class="font-mono font-bold text-pma-700">${it.code}</div></td>
+                        <td class="py-2 px-2 text-slate-800">${it.name}</td>
+                        <td class="py-2 px-2 text-center font-bold">${it.qty}</td>
+                        <td class="py-2 px-2 text-right font-mono font-bold text-slate-900">${it.len}</td>
+                        <td class="py-2 px-2 text-center"><span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200">${it.angle}</span></td>
+                        <td class="py-2 px-2 text-right text-slate-600">${lenM.toFixed(2)}</td>
+                        <td class="py-2 px-2 text-right text-slate-500">${it.weightPerM.toFixed(2)}</td>
+                        <td class="py-2 px-2 text-right font-bold text-slate-900">${wKg.toFixed(2)}</td>
+                    </tr>`;
+            });
+            document.getElementById('total-alu-length').textContent = gLenM.toFixed(2) + ' m';
+            document.getElementById('total-alu-weight').textContent = gWeightKg.toFixed(2) + ' kg';
+
+            // Render 6m Bar Optimization
+            const optC = document.getElementById('opt6m-container');
+            optC.innerHTML = '';
+            let totalBars = 0, totalStockMm = 0, totalWasteMm = 0;
+            Object.values(allCutsByCode).forEach(grp => {
+                const bins = optimizeBars1D(grp.cuts, sys.stockLen || 6000, sys.kerf || 4);
+                totalBars += bins.length;
+                let bh = '';
+                bins.forEach((b, bi) => {
+                    totalStockMm += (sys.stockLen || 6000);
+                    totalWasteMm += b.waste;
+                    const segs = b.cuts.map(c => `<div class="h-6 bg-pma-600 border-r border-white text-white text-[10px] font-bold flex items-center justify-center overflow-hidden" style="width:${(c/(sys.stockLen||6000))*100}%">${c}</div>`).join('');
+                    const wp = (b.waste / (sys.stockLen || 6000)) * 100;
+                    bh += `<div class="mt-2">
+                        <div class="flex justify-between text-[11px] text-slate-600 mb-0.5">
+                            <span>Cây #${bi+1} (${sys.stockLen||6000}mm)</span>
+                            <span>Dùng: <b>${b.used}mm</b> | Đề-c: <b class="text-amber-600">${b.waste}mm (${wp.toFixed(1)}%)</b></span>
+                        </div>
+                        <div class="w-full h-6 bg-slate-200 rounded overflow-hidden flex">${segs}<div class="h-6 bg-amber-100 text-amber-800 text-[9px] flex items-center justify-center" style="width:${wp}%">${b.waste>350?b.waste:''}</div></div>
+                    </div>`;
+                });
+                optC.innerHTML += `<div class="p-3 rounded-lg border border-slate-200 bg-slate-50/50">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-800"><span class="font-mono text-pma-700">${grp.profile.code}</span> - ${grp.profile.name}</span>
+                        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${bins.length} cây</span>
+                    </div>${bh}</div>`;
+            });
+            // Render Glass Table (ONLY real glass sheets, no aluminum pano)
+            const gTb = document.getElementById('glass-tbody');
+            gTb.innerHTML = '';
+            document.getElementById('glass-type-badge').textContent = glassOpt.text;
+            let totGQty = 0, totGArea = 0;
+            if (glassList.length === 0) {
+                gTb.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-slate-400 italic">Không có ô kính nào (toàn bộ cánh đang dùng Pano nhôm).</td></tr>`;
+            } else {
+                glassList.forEach(g => {
+                    const area = ((g.w * g.h) / 1000000) * g.qty;
+                    totGQty += g.qty;
+                    totGArea += area;
+                    gTb.innerHTML += `<tr class="hover:bg-slate-50">
+                        <td class="py-2 px-2 font-bold text-slate-800">${g.label}</td>
+                        <td class="py-2 px-2 text-slate-600">${g.cat}</td>
+                        <td class="py-2 px-2 text-right font-mono font-bold text-slate-900">${g.w}</td>
+                        <td class="py-2 px-2 text-right font-mono font-bold text-slate-900">${g.h}</td>
+                        <td class="py-2 px-2 text-center font-bold">${g.qty}</td>
+                        <td class="py-2 px-2 text-right font-medium">${area.toFixed(3)}</td>
+                    </tr>`;
+                });
+            }
+            document.getElementById('total-glass-qty').textContent = totGQty;
+            document.getElementById('total-glass-area').textContent = totGArea.toFixed(2) + ' m²';
+
+            // Accessories
+            const acc = [
+                { icon: 'fa-door-closed', label: 'Bản lề 3D / Chữ A', val: `${totalHinges} cái` },
+                { icon: 'fa-key', label: 'Bộ khóa / Tay nắm', val: `${Math.max(1, Math.ceil(totalLocks/2))} bộ` },
+                { icon: 'fa-circle-dot', label: 'Bánh xe cửa lùa', val: `${totalRollers} bánh` },
+                { icon: 'fa-angles-right', label: 'Ke góc / Ke nhảy PMA', val: `${(4 + sashCount*4)*qty} cái` },
+                { icon: 'fa-wave-square', label: 'Gioăng cao su EPDM', val: `${((totalBeadMm*2)/1000).toFixed(1)} m` },
+                { icon: 'fa-fill-drip', label: 'Keo Silicone trung tính', val: `${Math.max(1, Math.ceil(((totalW+totalH)*2*qty)/4500))} chai` }
+            ];
+            document.getElementById('accessories-grid').innerHTML = acc.map(a => `
+                <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200">
+                    <div class="flex items-center gap-2.5 text-xs font-medium text-slate-700"><i class="fa-solid ${a.icon} text-pma-600"></i><span>${a.label}</span></div>
+                    <span class="text-xs font-bold text-slate-900">${a.val}</span>
+                </div>`).join('');
+
+            // KPIs & Print
+            document.getElementById('kpi-area').textContent = (((totalW * totalH) / 1000000) * qty).toFixed(2);
+            document.getElementById('kpi-alu-weight').textContent = gWeightKg.toFixed(2);
+            document.getElementById('kpi-glass-area').textContent = totGArea.toFixed(2);
+            document.getElementById('kpi-bars').textContent = `${totalBars} (${avgWastePct}%)`;
+            document.getElementById('print-subtitle').textContent = `Hệ: ${sys.name} | Kích thước: ${totalW}x${totalH}mm | SL: ${qty} bộ | Kính: ${glassOpt.text}`;
+            document.getElementById('print-date').textContent = new Date().toLocaleDateString('vi-VN');
+        }
+
+        // ============================================================
+        // 6. TABS, CSV EXPORT & SETTINGS MODAL
+        // ============================================================
+        function renderSystemTabs() {
+            const c = document.getElementById('system-tabs');
+            c.innerHTML = '';
+            Object.values(catalog).forEach(sys => {
+                const active = sys.id === currentSystemId;
+                const b = document.createElement('button');
+                b.onclick = () => { currentSystemId = sys.id; renderSystemTabs(); renderAll(); };
+                b.className = `px-3 py-2 text-xs font-semibold rounded-lg whitespace-nowrap transition flex items-center gap-1.5 border ${active ? 'bg-pma-600 text-white border-pma-700 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`;
+                b.innerHTML = `<i class="fa-solid fa-door-open"></i> ${sys.shortName}`;
+                c.appendChild(b);
+            });
+            const cur = catalog[currentSystemId];
+            document.getElementById('system-specs-badge').innerHTML = `<span class="font-bold text-pma-700">${cur.name}</span><span class="text-slate-300">|</span><span>Dày: <b>${cur.thickness}</b></span><span class="text-slate-300 hidden sm:inline">|</span><span class="hidden sm:inline">Cây: <b>${cur.stockLen||6000}mm</b></span>`;
+        }
+
+        function switchResultTab(id) {
+            ['cutlist','opt6m','glass','accessories'].forEach(t => {
+                document.getElementById('content-'+t).classList.toggle('hidden', t !== id);
+                document.getElementById('tab-'+t).className = t === id
+                    ? 'px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-pma-600 text-pma-700 bg-white whitespace-nowrap flex items-center gap-1.5'
+                    : 'px-4 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5';
+            });
+        }
+
+        function exportCSV() {
+            let csv = '\uFEFFNhóm,Mã PMA,Tên thanh,Số lượng,Dài cắt (mm),Góc cắt,Tỷ trọng (kg/m),Khối lượng (kg)\n';
+            lastExportData.cuts.forEach(r => {
+                const w = ((r.len * r.qty) / 1000 * r.weightPerM).toFixed(2);
+                csv += `"${r.groupName}","${r.code}","${r.name}",${r.qty},${r.len},"${r.angle}",${r.weightPerM},${w}\n`;
+            });
+            csv += '\nVị trí,Phân loại,Rộng kính (mm),Cao kính (mm),Số lượng,Diện tích (m2)\n';
+            lastExportData.glass.forEach(g => {
+                csv += `"${g.label}","${g.cat}",${g.w},${g.h},${g.qty},${((g.w*g.h/1000000)*g.qty).toFixed(3)}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `PMA_AluCAD_${totalW}x${totalH}.csv`;
+            a.click();
+        }
+
+        function openSettingsModal() {
+            const sys = catalog[currentSystemId];
+            const d = sys.deductions;
+            let ph = Object.entries(sys.profiles).map(([k, p]) => `
+                <div class="grid grid-cols-12 gap-2 items-center py-1.5 border-b border-slate-100">
+                    <div class="col-span-3"><input id="cfg-c-${k}" value="${p.code}" class="w-full px-1.5 py-1 border rounded font-mono font-bold text-pma-700"></div>
+                    <div class="col-span-5 text-slate-700">${p.name}</div>
+                    <div class="col-span-4 flex items-center justify-end gap-1"><input type="number" step="0.01" id="cfg-w-${k}" value="${p.weight}" class="w-20 px-2 py-1 border rounded text-right font-bold"><span>kg/m</span></div>
+                </div>`).join('');
+            document.getElementById('settings-body').innerHTML = `
+                <div class="p-3 bg-blue-50 rounded-lg border border-blue-100 text-pma-800 font-medium">Hệ đang chỉnh: <b>${sys.name}</b></div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <label><span>Bản khung (mm)</span><input type="number" id="cfg-d-frame" value="${d.frameWidth}" class="w-full mt-1 px-2 py-1.5 border rounded font-bold"></label>
+                    <label><span>Bản cánh (mm)</span><input type="number" id="cfg-d-sash" value="${d.sashProfileWidth}" class="w-full mt-1 px-2 py-1.5 border rounded font-bold"></label>
+                    <label><span>Đố tĩnh (mm)</span><input type="number" id="cfg-d-mul" value="${d.mullionWidth}" class="w-full mt-1 px-2 py-1.5 border rounded font-bold"></label>
+                    <label><span>Đố chia cánh (mm)</span><input type="number" id="cfg-d-mun" value="${d.muntinWidth}" class="w-full mt-1 px-2 py-1.5 border rounded font-bold"></label>
+                    <label><span>Bản rộng 1 lá Pano (mm)</span><input type="number" id="cfg-d-pano" value="${d.panoCoverWidth||100}" class="w-full mt-1 px-2 py-1.5 border rounded font-bold text-pma-700"></label>
+                    <label><span>Trừ kính cánh (mm)</span><input type="number" id="cfg-d-sg" value="${d.sashGlassDeduct}" class="w-full mt-1 px-2 py-1.5 border rounded font-bold"></label>
+                    <label><span>Trừ kính fix (mm)</span><input type="number" id="cfg-d-fg" value="${d.fixGlassDeduct}" class="w-full mt-1 px-2 py-1.5 border rounded font-bold"></label>
+                    <label><span>Cây nguyên (mm)</span><input type="number" id="cfg-stock" value="${sys.stockLen||6000}" class="w-full mt-1 px-2 py-1.5 border rounded font-bold"></label>
+                    <label><span>Mạch cưa (mm)</span><input type="number" id="cfg-kerf" value="${sys.kerf||4}" class="w-full mt-1 px-2 py-1.5 border rounded font-bold"></label>
+                </div>
+                <div><h4 class="font-bold text-slate-800 mb-2 uppercase text-[11px]">Mã nhôm & Tỷ trọng (kg/m)</h4>${ph}</div>`;
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+        function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+        function saveSettingsModal() {
+            const sys = catalog[currentSystemId];
+            sys.deductions.frameWidth = parseFloat(document.getElementById('cfg-d-frame').value) || sys.deductions.frameWidth;
+            sys.deductions.sashProfileWidth = parseFloat(document.getElementById('cfg-d-sash').value) || sys.deductions.sashProfileWidth;
+            sys.deductions.mullionWidth = parseFloat(document.getElementById('cfg-d-mul').value) || sys.deductions.mullionWidth;
+            sys.deductions.muntinWidth = parseFloat(document.getElementById('cfg-d-mun').value) || sys.deductions.muntinWidth;
+            sys.deductions.panoCoverWidth = parseFloat(document.getElementById('cfg-d-pano').value) || sys.deductions.panoCoverWidth || 100;
+            sys.deductions.sashGlassDeduct = parseFloat(document.getElementById('cfg-d-sg').value) || sys.deductions.sashGlassDeduct;
+            sys.deductions.fixGlassDeduct = parseFloat(document.getElementById('cfg-d-fg').value) || sys.deductions.fixGlassDeduct;
+            sys.stockLen = parseInt(document.getElementById('cfg-stock').value, 10) || 6000;
+            sys.kerf = parseInt(document.getElementById('cfg-kerf').value, 10) || 4;
+            Object.keys(sys.profiles).forEach(k => {
+                sys.profiles[k].code = document.getElementById('cfg-c-'+k).value || sys.profiles[k].code;
+                const w = parseFloat(document.getElementById('cfg-w-'+k).value);
+                if (!isNaN(w) && w > 0) sys.profiles[k].weight = w;
+            });
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog)); } catch (e) {}
+            closeSettingsModal();
+            renderSystemTabs();
+            recalculate();
+        }
+        function resetCatalogDefaults() {
+            catalog = JSON.parse(JSON.stringify(DEFAULT_SYSTEMS));
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            closeSettingsModal();
+            renderSystemTabs();
+            recalculate();
+        }
+
+        function renderAll() { recalculate(); }
+
+        window.onload = function() {
+            renderSystemTabs();
+            applyPreset('d_2leaf_fix_top');
+            historyStack = [];
+            document.getElementById('btn-undo').disabled = true;
+        };
+    </script>
+</body>
+</html>
